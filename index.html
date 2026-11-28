@@ -90,6 +90,24 @@
   .hv-stage.grabbing{cursor:grabbing}
   #hv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
   .hv-clouds{position:absolute;inset:-8%;pointer-events:none;z-index:0;background:#a9d3f2;will-change:transform}
+  /* phones: soft drifting CSS clouds in place of the WebGL sky (see heaven.js makeSky) */
+  .css-sky{overflow:hidden;background:linear-gradient(180deg,#8fc8f0 0%,#b9dcf5 45%,#e8f1f8 100%)}
+  .css-sky::before,.css-sky::after{content:"";position:absolute;inset:-20% -50%;pointer-events:none;will-change:transform;
+    background:
+      radial-gradient(28% 16% at 18% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
+      radial-gradient(22% 13% at 34% 26%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+      radial-gradient(30% 18% at 66% 62%,rgba(255,255,255,.92),rgba(255,255,255,0) 70%),
+      radial-gradient(20% 12% at 80% 56%,rgba(240,246,252,.9),rgba(240,246,252,0) 70%),
+      radial-gradient(26% 15% at 46% 84%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
+      radial-gradient(24% 14% at 8% 70%,rgba(232,240,250,.85),rgba(232,240,250,0) 70%);
+    animation:skyDrift 60s linear infinite alternate}
+  .css-sky::after{opacity:.75;transform:scale(1.4);animation-duration:90s;animation-direction:alternate-reverse;
+    background:
+      radial-gradient(24% 12% at 25% 50%,rgba(255,250,240,.9),rgba(255,250,240,0) 70%),
+      radial-gradient(30% 15% at 70% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
+      radial-gradient(22% 11% at 55% 46%,rgba(255,236,210,.55),rgba(255,236,210,0) 70%),
+      radial-gradient(26% 13% at 88% 82%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%)}
+  @keyframes skyDrift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
   .hv-text,.hv-hint{z-index:2}
   /* centre-burst transition: clouds -> dance (fixed so it never slides with the scroll) */
   #burst{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;display:none}
@@ -395,7 +413,7 @@
 </div>
 
 
-<script src="assets.js?v=20261128h"></script>
+<script src="assets.js?v=20261128m"></script>
 <script src="stories.js?v=20261128f"></script>
 <script>
 (() => {
@@ -409,6 +427,7 @@
   const STEP = MOBILE ? 2 : 1, N = Math.ceil(FRAME_COUNT / STEP);
   const DIR = MOBILE ? 'video/frames_m' : HD ? 'video/frames_hd' : 'video/frames';
   const src = i => ASSET(`${DIR}/f_${String(i + 1).padStart(4, '0')}.webp`);
+  window.DANCE_FIRST = src(0);                // the burst hands off to exactly this frame
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
   const frames = new Array(N);
@@ -595,8 +614,8 @@
 </script>
 <script src="vendor/three.r134.min.js"></script>
 <script src="vendor/vanta.clouds.min.js"></script>
-<script src="heaven.js?v=20261128h"></script>
-<script src="burst.js?v=20261128h"></script>
+<script src="heaven.js?v=20261128m"></script>
+<script src="burst.js?v=20261128m"></script>
 <script src="ask.js?v=20261128c"></script>
 <script src="finale.js?v=20261128j"></script>
 <script src="music.js?v=20261128a"></script>

@@ -7,7 +7,7 @@
   const sec = document.getElementById('heaven');
   const canvas = document.getElementById('burst');
   const stage = sec.querySelector('.hv-stage');
-  const FRAME = (window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400 ? 'video/frames_hd' : 'video/frames') + '/f_0001.webp';
+  const FRAME = window.DANCE_FIRST || (window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400 ? 'video/frames_hd' : 'video/frames') + '/f_0001.webp';
   const START = 0.949;                                  // = 0.27 + 0.73 * 0.93 (gardens, then the hall)                                   // heaven progress where the burst begins
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
@@ -22,7 +22,7 @@
     uTexRes: { value: new THREE.Vector2(1920, 1080) },
     uTex: { value: null }
   };
-  uni.uTex.value = new THREE.TextureLoader().load(ASSET(FRAME), t => uni.uTexRes.value.set(t.image.width, t.image.height));
+  uni.uTex.value = new THREE.TextureLoader().load(/^https?:/.test(FRAME) ? FRAME : ASSET(FRAME), t => uni.uTexRes.value.set(t.image.width, t.image.height));
   uni.uTex.value.minFilter = THREE.LinearFilter;
 
   const mat = new THREE.ShaderMaterial({

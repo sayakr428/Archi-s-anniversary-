@@ -10,6 +10,10 @@
   const isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const useCdn = q === '1' || (q !== '0' && !isLocal);
   const kind = p => /\.(mp4|webm|mov)$/i.test(p) ? 'video' : /\.(json|txt)$/i.test(p) ? 'raw' : 'image';
-  window.ASSET = p => useCdn ? `https://res.cloudinary.com/${CLOUD}/${kind(p)}/upload/${ROOT}/${p}` : p;
+  // Phones/tablets (touch): a lighter site. iOS closes a page that uses too much graphics memory,
+  // so textures and photos come resized to at most 1024px by Cloudinary (4x less memory than 2048).
+  const LITE = window.SITE_LITE = matchMedia('(pointer: coarse)').matches;
+  const small = p => LITE && /^(textures|photos)\//.test(p) ? 'c_limit,w_1024,h_1024/' : '';
+  window.ASSET = p => useCdn ? `https://res.cloudinary.com/${CLOUD}/${kind(p)}/upload/${small(p)}${ROOT}/${p}` : p;
   window.ASSET_CDN = useCdn;
 })();

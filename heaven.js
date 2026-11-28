@@ -15,9 +15,10 @@
   const texts = [...sec.querySelectorAll('.hv-text')];
 
   /* ---------- renderer / scene ---------- */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const LITE = !!window.SITE_LITE;                     // phones/tablets: lighter rendering (iOS kills pages that overuse the GPU)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);                 // transparent: the live sky shows wherever there is no geometry
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1.5 : 1.75));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.NoToneMapping;
 
@@ -423,9 +424,16 @@
     skyColor: 0x8fc8f0, cloudColor: 0xc9d6ea, cloudShadowColor: 0x5d7697,
     sunColor: 0xffb35c, sunGlareColor: 0xffc89a, sunlightColor: 0xffe2b8
   };
+  // Vanta's clouds are a full-screen ray-marched shader in their own WebGL context. On phones that,
+  // on top of the hall, is more GPU than iOS allows, so touch devices get soft CSS clouds instead.
+  const killVanta = v => { try { v.destroy(); } catch (e) {} try { v.renderer && v.renderer.forceContextLoss(); } catch (e) {} };
+  const makeSky = el => {
+    if (LITE) { el.classList.add('css-sky'); return null; }
+    return window.VANTA ? VANTA.CLOUDS(Object.assign({ el }, SKYOPTS)) : null;
+  };
   let vanta = null;
-  const cloudsOn = () => { if (!vanta && window.VANTA) vanta = VANTA.CLOUDS(Object.assign({ el: cloudsEl }, SKYOPTS)); };
-  const cloudsOff = () => { if (vanta) { vanta.destroy(); vanta = null; } };
+  const cloudsOn = () => { if (!vanta) vanta = makeSky(cloudsEl); };
+  const cloudsOff = () => { if (vanta) { killVanta(vanta); vanta = null; } };
 
   /* ---------- helpers ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -446,8 +454,8 @@
     veilEl.style.transform = `scale(${1 + part * .35})`;
     if (veilText) veilText.style.opacity = smooth(.9, .97, m) * (1 - smooth(-.02, .03, h));
     const near = m > .74 && h < .1;
-    if (near && !veilVanta && window.VANTA) veilVanta = VANTA.CLOUDS(Object.assign({ el: veilEl }, SKYOPTS));
-    else if (!near && veilVanta) { veilVanta.destroy(); veilVanta = null; }
+    if (near && !veilVanta) veilVanta = makeSky(veilEl);
+    else if (!near && veilVanta) { killVanta(veilVanta); veilVanta = null; }
   }
   requestAnimationFrame(veilLoop);
 
