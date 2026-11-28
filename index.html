@@ -52,7 +52,8 @@
   #memories{position:relative;height:500vh}
   .mem-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:900px;perspective-origin:50% 50%;
     background:radial-gradient(ellipse at 50% 50%,#1d140c 0%,var(--bg) 70%)}
-  .mem-world{position:absolute;inset:0;transform-style:preserve-3d}
+  .mem-world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}   /* its flat plane sits in front of the far photos; let clicks through to them */
+  .mem.has-story{pointer-events:auto}
   .mem{--w:calc(min(300px,42vw)*var(--k,1));position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:var(--ar,.75);
     margin:calc(var(--w)/var(--ar,.75)*-.5) 0 0 calc(var(--w)*-.5);   /* each card takes its photo's own shape: nothing cropped */
     transform-style:preserve-3d;will-change:transform,opacity}
