@@ -23,6 +23,6 @@ window.STORIES = {
   18: { tag: 'French Colony', text: 'Strolling through the French Colony in Pondicherry.' },
   22: { tag: 'Pondicherry beach', text: 'Cute moments on the beach, right before my struggle to capture some beautiful pictures of her.' },
   20: { tag: 'My queen', text: "My queen, with the world's cutest smile ever." },
-  21: { tag: 'Lookachupi date', text: 'Our Lookachupi date.' },
+  21: { tag: 'My queen', text: "My queen, world's most cutest smile ever." },
   23: { tag: 'Matarbari', text: 'The last time she came, we visited Matarbari and cherished our cutest moments there.' },
 };
