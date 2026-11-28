@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Years</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&family=Inter:wght@300;400&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0806; --ink:#f3e6cf; --muted:#b9a585; --gold:#e2b874;
+    --pink:#f2c4cf; --lav:#cdb8ec; --mint:#a9e4cf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-weight:300;overflow-x:hidden}
+
+  /* ---------- loader ---------- */
+  #loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity 1s ease, visibility 1s}
+  #loader.done{opacity:0;visibility:hidden}
+  .load-inner{text-align:center}
+  .load-num{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(48px,9vw,110px);color:var(--gold);font-weight:300;line-height:1}
+  .load-bar{width:min(240px,60vw);height:1px;background:#3a2f22;margin:22px auto 0;overflow:hidden}
+  .load-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+  .load-cap{margin-top:14px;font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--muted)}
+  /* once everything has loaded, Begin (a tap is what lets the song start with sound) */
+  .load-go{display:block;margin:30px auto 0;padding:14px 34px;border:0;border-radius:999px;cursor:pointer;
+    font:italic 500 clamp(22px,3vw,28px)/1 "Cormorant Garamond",serif;color:#1a120b;background:linear-gradient(135deg,#f3d08a,#e2b874 55%,#c9944a);
+    box-shadow:0 10px 40px rgba(226,184,116,.28),inset 0 0 0 1px rgba(255,246,220,.6);opacity:0;transform:translateY(10px);pointer-events:none;
+    transition:opacity .8s,transform .8s}
+  .load-go span{color:#b4475f}
+  .load-go:hover{filter:brightness(1.06)}
+  .load-note{margin-top:14px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7d6c55;opacity:0;transition:opacity .8s .2s}
+  #loader.ready .load-go{opacity:1;transform:none;pointer-events:auto;animation:goPulse 2.4s ease-in-out 1s infinite}
+  #loader.ready .load-note{opacity:1}
+  #loader.ready .load-bar,#loader.ready .load-num{opacity:.35;transition:opacity .8s}
+  @keyframes goPulse{0%,100%{box-shadow:0 10px 40px rgba(226,184,116,.28),inset 0 0 0 1px rgba(255,246,220,.6)}50%{box-shadow:0 10px 60px rgba(226,184,116,.55),inset 0 0 0 1px rgba(255,246,220,.6)}}
+  /* music on/off */
+  .music-btn{position:fixed;left:16px;bottom:16px;z-index:44;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;padding:0;
+    background:rgba(20,13,9,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(226,184,116,.45);
+    display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:13px;box-sizing:border-box}
+  .music-btn[hidden]{display:none}
+  .music-btn i{width:3px;height:5px;border-radius:2px;background:#e2b874}
+  .music-btn.on i{animation:eq 1s ease-in-out infinite}
+  .music-btn.on i:nth-child(2){animation-delay:-.4s}.music-btn.on i:nth-child(3){animation-delay:-.7s}.music-btn.on i:nth-child(4){animation-delay:-.2s}
+  @keyframes eq{0%,100%{height:5px}50%{height:16px}}
+
+  /* ---------- memories fly-through (real photos) ---------- */
+  #memories{position:relative;height:500vh}
+  .mem-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:900px;perspective-origin:50% 50%;
+    background:radial-gradient(ellipse at 50% 50%,#1d140c 0%,var(--bg) 70%)}
+  .mem-world{position:absolute;inset:0;transform-style:preserve-3d}
+  .mem{--w:calc(min(300px,42vw)*var(--k,1));position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:var(--ar,.75);
+    margin:calc(var(--w)/var(--ar,.75)*-.5) 0 0 calc(var(--w)*-.5);   /* each card takes its photo's own shape: nothing cropped */
+    transform-style:preserve-3d;will-change:transform,opacity}
+  .mem img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px;
+    box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(243,230,207,.08)}
+  /* photos with a story turn over as they come close: the note is written on the back */
+  .mem-card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+  .mem.has-story{cursor:pointer}
+  .mem.flipped .mem-card{transform:rotateY(180deg)}
+  .mem-tap{position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(251,246,234,.88);color:#a0654a;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1px)}
+  .mem-card>img,.mem-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .mem-back{position:absolute;inset:0;transform:rotateY(180deg);border-radius:3px;padding:12% 11%;display:flex;flex-direction:column;justify-content:center;gap:.7em;
+    background:radial-gradient(ellipse at 30% 20%,#fbf6ea,#efe3cc 75%,#e6d6b8);color:#3b2a1a;
+    box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 0 0 1px rgba(120,90,50,.18),inset 0 0 40px rgba(150,110,60,.18)}
+  .mem-back::before{content:"";position:absolute;inset:7px;border:1px solid rgba(184,138,60,.45);border-radius:2px;pointer-events:none}
+  .mem-back .tag{font:400 clamp(8px,1.1vw,10px)/1.3 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#a07a3c}
+  .mem-back .txt{font:500 clamp(19px,2.5vw,27px)/1.18 Caveat,cursive;transform:rotate(-1.5deg)}
+  .mem-back .sig{font:500 clamp(16px,2vw,21px)/1 Caveat,cursive;color:#a0654a;align-self:flex-end;transform:rotate(-4deg)}
+  .mem-title{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 16px;pointer-events:none;z-index:5}
+  .mem-title h1{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(46px,9vw,150px);line-height:.95;text-shadow:0 6px 60px rgba(0,0,0,.8)}
+  .mem-title h1 em{font-style:italic;color:var(--gold)}
+  .mem-title .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .mem-line{position:absolute;pointer-events:none;left:0;right:0;bottom:9vh;text-align:center;padding:0 16px;opacity:0;z-index:7}
+  .mem-line span{display:inline-block;max-width:min(980px,100%);padding:.42em 1.1em .5em;border-radius:14px;
+    font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(26px,3.7vw,52px);line-height:1.18;color:#fffaf0;
+    background:rgba(10,7,5,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    box-shadow:0 18px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(226,184,116,.28);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  .mem-line em{font-style:italic;color:#f3c97e}
+  .mem-fade{position:absolute;inset:0;background:#fbf6ec;opacity:0;pointer-events:none;z-index:6}
+
+  /* ---------- heaven walkthrough ---------- */
+  #heaven{position:relative;z-index:2;height:1330vh;background:#fbf6ec}
+  .hv-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;cursor:grab;touch-action:pan-y;background:#fbf6ec}
+  .hv-stage.grabbing{cursor:grabbing}
+  #hv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+  .hv-clouds{position:absolute;inset:-8%;pointer-events:none;z-index:0;background:#a9d3f2;will-change:transform}
+  .hv-text,.hv-hint{z-index:2}
+  /* centre-burst transition: clouds -> dance (fixed so it never slides with the scroll) */
+  #burst{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;display:none}
+  .hv-dark{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
+  /* full-screen cloud veil: covers the hand-off from the photos into heaven */
+  .sky-veil{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;background:#cfe6f7;transform-origin:50% 55%;will-change:opacity,transform}
+  .sky-veil-text{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:21;text-align:center;pointer-events:none;opacity:0;padding:0 16px;
+    font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:clamp(32px,4.8vw,68px);color:#1f3150;
+    text-shadow:0 0 18px rgba(255,255,255,.95),0 0 46px rgba(255,255,255,.8),0 2px 4px rgba(255,255,255,.6)}   /* deep sky-ink on the pale clouds */
+  .hv-text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;color:#3d2f20;
+    text-shadow:0 2px 30px rgba(255,250,240,.9)}
+  .hv-text .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#a07a35;margin-bottom:14px}
+  .hv-text h2{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(34px,5.6vw,84px);line-height:1.03}
+  .hv-text h2 em{font-style:italic;color:#a07a35}
+  .hv-top{top:13vh}.hv-bot{bottom:12vh}
+  /* the garden's love lines: frosted ivory glass so they hold against bright sky, lawn and marble */
+  .hv-band{bottom:10vh}
+  .hv-band h2{display:inline-block;max-width:min(1000px,100%);padding:.4em 1.05em .48em;border-radius:16px;
+    font-weight:500;font-size:clamp(26px,3.5vw,50px);line-height:1.16;color:#2a1d10;text-shadow:none;
+    background:rgba(255,251,243,.84);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 18px 50px rgba(70,50,20,.22),inset 0 0 0 1px rgba(176,128,52,.35)}
+  .hv-band h2 em{color:#9a6420}
+  .hv-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+    font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#7a6547;pointer-events:none;white-space:nowrap}
+  .hv-hint i{display:inline-block;width:26px;height:26px;border:1px solid rgba(122,101,71,.5);border-radius:50%;position:relative}
+  .hv-hint i::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#a07a35;animation:hvdot 2.2s ease-in-out infinite}
+  @keyframes hvdot{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+
+  /* ---------- scroll film ---------- */
+  #film{position:relative;z-index:1;height:800vh;margin-top:-100vh}  /* tucked under the clouds: revealed as they lift */
+  .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(5,3,2,.75) 100%),
+               linear-gradient(to bottom,rgba(11,8,6,.55),transparent 18%,transparent 78%,rgba(11,8,6,.9))}
+  .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.025;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation:grain 1s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+
+  .beat{position:absolute;left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;will-change:opacity,transform,filter}
+  .beat .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+  .beat h2{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(34px,6.2vw,92px);line-height:1.02;letter-spacing:-.01em;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+  .beat h2 em{font-style:italic;color:var(--gold)}
+  .b-top{top:12vh}
+  .b-bottom{bottom:11vh}
+  .b-left{text-align:left;left:6vw;right:auto;top:50%;max-width:min(520px,80vw)}
+  .b-right{text-align:right;right:6vw;left:auto;top:50%;max-width:min(520px,80vw)}
+
+  .scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .6s}
+  .scroll-hint span{display:block;width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+  @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+  .progress{position:absolute;right:22px;top:50%;transform:translateY(-50%);height:34vh;width:1px;background:rgba(243,230,207,.15)}
+  .progress i{position:absolute;left:0;top:0;width:1px;background:var(--gold);height:0}
+  .progress b{position:absolute;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);top:0;transform:translateY(-50%)}
+
+  /* ---------- torn-paper edges (finale.js draws them) ---------- */
+  .tear{position:absolute;left:0;right:0;top:1px;height:clamp(110px,16vh,190px);transform:translateY(-100%);pointer-events:none;z-index:4}
+  .tear canvas{position:absolute;inset:0;width:100%;height:100%}
+
+  /* ---------- finale: a ring of reels around the 5 ---------- */
+  #finale{position:relative;z-index:3;height:250vh;margin-top:-62vh;text-align:center;
+    background:#efe7d8 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .fin-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1200px;
+    background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(255,250,240,.9),rgba(255,250,240,0) 70%)}
+  .fin-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .fin-copy{position:absolute;left:50%;top:50%;z-index:40;width:min(92vw,900px);transform:translate(-50%,-50%);pointer-events:none}
+  /* reel cards: a cover on the front, the story on the back; tap the card to flip, tap the button to play */
+  .reel{position:absolute;left:0;top:0;aspect-ratio:9/16;will-change:transform,opacity;padding:0;border:0;background:none;font:inherit;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;--cw:120px}
+  .reel-face{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#fbf6ee;
+    box-shadow:0 18px 50px rgba(80,50,20,.22),0 0 0 1px rgba(176,128,60,.35),inset 0 0 0 5px #fffaf2;
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
+  .reel-front{transform:perspective(700px) rotateY(0)}
+  .reel-back{transform:perspective(700px) rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(var(--cw)*.12) calc(var(--cw)*.1);text-align:center;background:radial-gradient(120% 90% at 50% 30%,#fffaf1,#f3e6cf)}
+  .reel.flipped .reel-front{transform:perspective(700px) rotateY(-180deg)}
+  .reel.flipped .reel-back{transform:perspective(700px) rotateY(0)}
+  .reel-front img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover;border-radius:12px;display:block}
+  .reel-front::after{content:"";position:absolute;inset:5px;border-radius:12px;background:linear-gradient(180deg,rgba(20,12,6,0) 55%,rgba(20,12,6,.45));pointer-events:none}
+  .reel-play{position:absolute;left:50%;top:50%;z-index:2;width:36%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;cursor:pointer;
+    background:rgba(255,250,240,.86);box-shadow:0 4px 18px rgba(40,25,10,.35),0 0 0 1px rgba(160,122,53,.5);transition:transform .25s}
+  .reel-play::after{content:"";position:absolute;left:55%;top:50%;transform:translate(-50%,-50%);border-style:solid;
+    border-width:calc(var(--cw)*.065) 0 calc(var(--cw)*.065) calc(var(--cw)*.11);border-color:transparent transparent transparent #a07a35}
+  .reel-play:hover{transform:translate(-50%,-50%) scale(1.12)}
+  .reel-n{position:absolute;left:11px;bottom:10px;z-index:1;font-size:10px;letter-spacing:.3em;color:#fff6e6}
+  .reel-flip{position:absolute;right:9px;top:9px;z-index:1;width:22px;height:22px;border-radius:50%;background:rgba(255,250,240,.85);
+    color:#8a6a3a;font:13px/22px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(40,25,10,.25)}
+  .reel-back .rb-n{font:500 calc(var(--cw)*.07)/1 Inter,sans-serif;letter-spacing:.3em;color:#a07a35;margin-bottom:calc(var(--cw)*.08)}
+  .reel-back .rb-t{font-family:Caveat,cursive;font-weight:600;font-size:calc(var(--cw)*.135);line-height:1.08;color:#3a2614;transform:rotate(-2deg)}
+  .reel-back .rb-h{margin-top:calc(var(--cw)*.06);color:#c45f7e;font-size:calc(var(--cw)*.11)}
+  .reel-back .reel-play{position:relative;left:auto;top:auto;transform:none;width:28%;margin-top:calc(var(--cw)*.1);flex:none}
+  .reel-back .reel-play:hover{transform:scale(1.12)}
+  /* the player */
+  .reel-view{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:56px 16px 24px;
+    background:rgba(22,14,9,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .35s}
+  .reel-view.on{opacity:1}
+  .reel-view[hidden]{display:none}
+  .rv-card{position:relative;height:min(72vh,72svh,820px);aspect-ratio:9/16;max-width:100%;border-radius:20px;padding:6px;background:#fffaf2;
+    box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 0 1px rgba(226,184,116,.5);transform:scale(.94);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .reel-view.on .rv-card{transform:none}
+  .rv-card video{width:100%;height:100%;object-fit:cover;border-radius:15px;background:#1b120c;display:block}
+  .rv-cap{max-width:min(560px,92vw);text-align:center}
+  .rv-n{display:block;font:500 11px/1 Inter,sans-serif;letter-spacing:.32em;color:#e2b874;margin-bottom:8px}
+  .rv-cap p{margin:0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(20px,2.6vw,28px);line-height:1.25;color:#fff6e6}
+  .rv-x,.rv-prev,.rv-next{position:absolute;border:0;border-radius:50%;width:46px;height:46px;cursor:pointer;color:#2a1d10;
+    background:rgba(255,250,240,.9);font:300 26px/46px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .rv-x{top:16px;right:16px}
+  .rv-prev,.rv-next{top:50%;transform:translateY(-50%)}
+  .rv-prev{left:max(16px,calc(50% - min(72vh,820px)*.28 - 90px))}
+  .rv-next{right:max(16px,calc(50% - min(72vh,820px)*.28 - 90px))}
+  @media (max-width:700px){.rv-prev,.rv-next{top:auto;bottom:22px;transform:none}.rv-prev{left:16px}.rv-next{right:16px}.rv-card{height:min(64vh,64svh)}.reel-view{padding-bottom:84px}}
+  .big5{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(170px,30vw,420px);line-height:.8;padding:.06em .1em .14em;
+    background:linear-gradient(120deg,#c98a3a,#c45f7e 42%,#8a66bf 70%,#b88a3c);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 8px 30px rgba(196,95,126,.18))}
+  .finale-sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(26px,4vw,48px);margin-top:10px;color:#3a2a1a}
+  /* the words always sit above the reels, on a frosted cream plate so a clip behind never hides them */
+  .fin-plate{display:inline-block;margin-top:6px;padding:10px clamp(18px,3vw,34px) 16px;border-radius:22px;
+    background:rgba(251,246,236,.8);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+    box-shadow:0 10px 40px rgba(80,50,20,.14),inset 0 0 0 1px rgba(176,128,60,.28)}
+  .fin-plate .finale-sub{margin-top:0}
+  .big5{filter:drop-shadow(0 0 16px rgba(251,246,236,.95)) drop-shadow(0 8px 30px rgba(196,95,126,.18))}
+  .finale-cap{margin-top:12px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#7a5e38;font-weight:500}
+
+  @media (max-width:640px){.progress{display:none}}
+
+  /* ---------- the question ---------- */
+  #ask{position:relative;z-index:4;margin-top:-45vh;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:40px 16px;
+    background:radial-gradient(ellipse at 50% 40%,#2a1a12 0%,#140d09 55%,var(--bg) 100%)}
+  .ask-card,.ask-done{position:relative;z-index:2;text-align:center;max-width:760px}
+  .ask-eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .ask-q{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(36px,6vw,82px);line-height:1.05}
+  .ask-q em,.ask-done h2 em{font-style:italic;color:var(--gold)}
+  .ask-btns{margin-top:48px;display:flex;gap:22px;justify-content:center;align-items:center;min-height:90px}
+  .btn-yes,.btn-no,.btn-replay{font-family:Inter,system-ui,sans-serif;font-size:16px;letter-spacing:.06em;border-radius:999px;cursor:pointer;
+    padding:16px 38px;border:1px solid transparent;user-select:none;-webkit-tap-highlight-color:transparent}
+  .btn-yes{background:linear-gradient(135deg,#f3d08a,#e2b874 50%,#c9954a);color:#2a1a0c;font-weight:400;
+    box-shadow:0 10px 40px rgba(226,184,116,.35);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+  .btn-yes:hover{box-shadow:0 14px 60px rgba(226,184,116,.6)}
+  .btn-no{background:transparent;color:var(--ink);border-color:rgba(243,230,207,.35);white-space:nowrap;
+    transition:left .32s cubic-bezier(.2,.9,.3,1.2),top .32s cubic-bezier(.2,.9,.3,1.2),transform .25s,opacity .2s}
+  .btn-no.loose{position:absolute;z-index:5;margin:0}
+  .ask-note{margin-top:28px;min-height:1.4em;font-size:13px;letter-spacing:.06em;color:var(--muted)}
+  .bubble{position:absolute;z-index:6;pointer-events:none;padding:10px 18px;border-radius:18px;font-size:15px;line-height:1.3;max-width:min(320px,80vw);
+    color:#2a1a0c;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:bub 2.6s cubic-bezier(.2,.8,.3,1) forwards;text-align:center}
+  @keyframes bub{0%{opacity:0;transform:translate(-50%,-30%) scale(.6) rotate(var(--r))}12%{opacity:1;transform:translate(-50%,-50%) scale(1.04) rotate(var(--r))}
+    20%{transform:translate(-50%,-50%) scale(1) rotate(var(--r))}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(.96) rotate(var(--r))}}
+  .ask-done{display:none}
+  .ask-done.show{display:block;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+  .ask-card.gone{animation:sink .6s ease forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes sink{to{opacity:0;transform:scale(.9);filter:blur(6px)}}
+  .ask-done .ring{font-size:64px;animation:beat 1.4s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+  .ask-done h2{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(44px,8vw,110px);line-height:1;margin-top:10px}
+  .ask-done p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(22px,3vw,34px);color:var(--ink);margin-top:18px}
+  .btn-replay{margin-top:42px;background:transparent;color:var(--gold);border-color:rgba(226,184,116,.45);font-size:13px}
+  .btn-replay:hover{background:rgba(226,184,116,.1)}
+  #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;display:none}
+  @media (prefers-reduced-motion:reduce){.btn-no{transition:none}.bubble{animation-duration:3.2s}}
+
+  @media (prefers-reduced-motion:reduce){.grain,.scroll-hint span{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="load-inner">
+    <div class="load-num"><span id="lp">0</span>%</div>
+    <div class="load-bar"><i id="lb"></i></div>
+    <div class="load-cap" id="lcap">setting the stage</div>
+    <button type="button" class="load-go" id="loadGo">Begin <span>&hearts;</span></button>
+    <div class="load-note">turn your sound on</div>
+  </div>
+</div>
+
+<section id="memories" aria-label="Five years of memories">
+  <div class="mem-stage">
+    <div class="mem-world" id="memWorld"></div>
+    <div class="mem-title" id="memTitle">
+      <div>
+        <div class="eyebrow">Five years · one love story</div>
+        <h1>Every moment<br><em>led here.</em></h1>
+      </div>
+    </div>
+    <div class="mem-line" data-in=".13" data-out=".225"><span>You are the <em>best thing</em> that has ever happened to me.</span></div>
+    <div class="mem-line" data-in=".235" data-out=".33"><span>Before you, I was <em>only breathing.</em></span></div>
+    <div class="mem-line" data-in=".34" data-out=".435"><span>Since you came, life feels like it's <em>blooming.</em></span></div>
+    <div class="mem-line" data-in=".445" data-out=".54"><span>It's actually <em>fun to live</em> right now.</span></div>
+    <div class="mem-line" data-in=".55" data-out=".645"><span>Sometimes I still wonder how I got a girl <em>this wonderful,</em></span></div>
+    <div class="mem-line" data-in=".655" data-out=".75"><span>someone who is <em>everything</em> in my life.</span></div>
+    <div class="mem-line" data-in=".76" data-out=".89"><span>I couldn't have asked God for <em>anything more.</em></span></div>
+    <div class="mem-fade" id="memFade"></div>
+  </div>
+</section>
+
+<div id="skyVeil" class="sky-veil" aria-hidden="true"></div>
+<canvas id="burst" aria-hidden="true"></canvas>
+<div id="skyVeilText" class="sky-veil-text" aria-hidden="true">and somewhere above it all&hellip;</div>
+
+<section id="heaven" aria-label="A walk through our forever gallery">
+  <div class="hv-stage">
+    <div id="clouds" class="hv-clouds"></div>
+    <canvas id="hv"></canvas>
+    <div class="hv-text hv-top" data-in=".343" data-out=".423">
+      <div class="eyebrow">Our forever gallery</div>
+      <h2>Step inside, <em>slowly.</em></h2>
+    </div>
+    <div class="hv-text hv-bot" data-in=".489" data-out=".606"><h2>Five years, <em>framed in light.</em></h2></div>
+    <div class="hv-text hv-top" data-in=".693" data-out=".81"><h2>Every frame, a day we <em>chose each other.</em></h2></div>
+    <div class="hv-text hv-bot" data-in=".898" data-out=".964">
+      <div class="eyebrow">and above the clouds</div>
+      <h2>the music <em>begins.</em></h2>
+    </div>
+    <div class="hv-text hv-top" data-in=".035" data-out=".115">
+      <div class="eyebrow">Swarg</div>
+      <h2>Welcome to <em>forever.</em></h2>
+    </div>
+    <div class="hv-text hv-band" data-in=".075" data-out=".13"><h2>If heaven has a garden, it looks like <em>my days with you.</em></h2></div>
+    <div class="hv-text hv-band" data-in=".14" data-out=".195"><h2>Every flower here blooms the way <em>my heart does</em> when you smile.</h2></div>
+    <div class="hv-text hv-band" data-in=".205" data-out=".26"><h2>I never needed paradise. <em>I found mine</em> the day I found you.</h2></div>
+    <div class="hv-text hv-band" data-in=".27" data-out=".33"><h2>So hold my hand, my love. Let's walk <em>into forever, together.</em></h2></div>
+    <div class="hv-hint" id="hvHint"><i></i>Drag to look around &nbsp;·&nbsp; tap a photo for its story &nbsp;·&nbsp; scroll to walk</div>
+    <div class="hv-dark" id="hvDark"></div>
+  </div>
+</section>
+
+<section id="film" aria-label="Their dance">
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <!-- beats: data-in / data-out are DANCE FRAME numbers (24fps), so captions follow the dance -->
+    <div class="beat b-top" data-in="0" data-out="38">
+      <div class="eyebrow">A love story in one dance</div>
+      <h2>Two people.<br><em>One stage.</em></h2>
+    </div>
+    <div class="beat b-bottom" data-in="44" data-out="98">
+      <h2>Worlds apart, <em>once.</em></h2>
+    </div>
+    <div class="beat b-top" data-in="104" data-out="158">
+      <h2>Every step <em>closer</em><br>than the last.</h2>
+    </div>
+    <div class="beat b-bottom" data-in="166" data-out="204">
+      <div class="eyebrow">and then</div>
+      <h2>They found <em>each other.</em></h2>
+    </div>
+    <div class="beat b-top" data-in="212" data-out="300">
+      <h2>Five years of <em>turning</em><br>with the music.</h2>
+    </div>
+    <div class="beat b-bottom" data-in="346" data-out="999">
+      <div class="eyebrow">Happy Anniversary</div>
+      <h2>And never <em>letting go.</em></h2>
+    </div>
+
+    <div class="scroll-hint" id="hint">Scroll<span></span></div>
+    <div class="progress"><i id="pi"></i><b id="pb"></b></div>
+  </div>
+</section>
+
+<section id="finale">
+  <div class="tear" data-paper="#efe7d8" data-rim="#fffaf1" data-seed="7" aria-hidden="true"><canvas class="tear-base"></canvas><canvas class="tear-glit"></canvas></div>
+  <div class="fin-stage">
+    <div class="fin-ring" id="finRing"></div>
+    <div class="fin-copy" id="finCopy">
+      <div class="big5">5</div>
+      <div class="fin-plate">
+        <div class="finale-sub">years, and still dancing</div>
+        <div class="finale-cap">Happy 5th Anniversary</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ask" aria-label="One more question">
+  <div class="tear" data-paper="#140d09" data-rim="#3b2c1f" data-seed="19" data-glitter="#e2b874,#f3d08a,#fff6dc" aria-hidden="true"><canvas class="tear-base"></canvas><canvas class="tear-glit"></canvas></div>
+  <div class="ask-card" id="askCard">
+    <div class="ask-eyebrow">one more thing&hellip;</div>
+    <h2 class="ask-q">Are you up for a <em>lifetime experience</em> with me?</h2>
+    <div class="ask-btns" id="askBtns">
+      <button type="button" class="btn-yes" id="yesBtn">Yes &#x1F49B;</button>
+      <button type="button" class="btn-no" id="noBtn">No</button>
+    </div>
+    <p class="ask-note" id="askNote" aria-live="polite"></p>
+  </div>
+  <div class="ask-done" id="askDone" aria-live="polite">
+    <div class="ring">&#x1F48D;</div>
+    <h2>She said <em>yes.</em></h2>
+    <p>See you in forever. Happy 5th anniversary &#x2764;&#xFE0F;</p>
+    <button type="button" class="btn-replay" id="replayBtn">Watch our story again &#x21BA;</button>
+  </div>
+</section>
+<canvas id="party" aria-hidden="true"></canvas>
+<button type="button" class="music-btn" id="musicBtn" aria-label="Mute music" hidden><i></i><i></i><i></i><i></i></button>
+<div class="reel-view" id="reelView" hidden role="dialog" aria-modal="true" aria-label="Memory clip">
+  <div class="rv-card"><video playsinline controls preload="auto"></video></div>
+  <div class="rv-cap"><span class="rv-n"></span><p></p></div>
+  <button type="button" class="rv-prev" aria-label="Previous clip">&#8249;</button>
+  <button type="button" class="rv-next" aria-label="Next clip">&#8250;</button>
+  <button type="button" class="rv-x" aria-label="Close">&times;</button>
+</div>
+
+
+<script src="assets.js?v=20261128h"></script>
+<script src="stories.js?v=20261128f"></script>
+<script>
+(() => {
+  const FRAME_COUNT = 377;                 // timing (beats, map) is always in these 377 film frames
+  // Phones (touch, portrait): a portrait-cropped 540x960 set with every 2nd frame (189 images).
+  // 377 landscape frames is far more image memory than a phone browser will keep, so they
+  // dropped frames / went blank; the crop is also sharper, since a phone only shows the middle.
+  // Desktop and everything else: unchanged (full-HD frames on big/hi-dpi screens, else 1280).
+  const MOBILE = matchMedia('(pointer: coarse)').matches && innerWidth < innerHeight && innerWidth <= 900;
+  const HD = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+  const STEP = MOBILE ? 2 : 1, N = Math.ceil(FRAME_COUNT / STEP);
+  const DIR = MOBILE ? 'video/frames_m' : HD ? 'video/frames_hd' : 'video/frames';
+  const src = i => ASSET(`${DIR}/f_${String(i + 1).padStart(4, '0')}.webp`);
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const frames = new Array(N);
+  const film = document.getElementById('film');
+  const beats = [...document.querySelectorAll('.beat')];
+  const hint = document.getElementById('hint');
+  const pi = document.getElementById('pi'), pb = document.getElementById('pb');
+
+  /* ---- preload: first frame first, then the rest ---- */
+  let loaded = 0;
+  const lp = document.getElementById('lp'), lb = document.getElementById('lb');
+  const onLoad = () => {
+    loaded++;
+    const pct = Math.round(loaded / N * 100);
+    lp.textContent = pct; lb.style.width = pct + '%';
+    if (loaded === N) { document.getElementById('loader').classList.add('ready'); document.getElementById('lcap').textContent = 'the stage is set'; }
+  };
+  for (let i = 0; i < N; i++) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { onLoad(); if (i === 0) draw(0); };
+    img.onerror = onLoad;
+    img.src = src(i);
+    frames[i] = img;
+  }
+
+  /* ---- canvas sizing (cover fit, DPR aware) ---- */
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+    lastDrawn = -1; draw(frameAt(current));
+  }
+
+  const ready = i => { const im = frames[i]; return im && im.complete && im.naturalWidth; };
+  function blit(img, alpha) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    // cover fit; phone frames fit the width instead (they are pre-framed on the dancers, so trimming the sides would cut them)
+    const s = MOBILE ? W / iw : Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
+    ctx.globalAlpha = alpha;
+    if (dh < H) { const k = H / ih; ctx.drawImage(img, (W - iw * k) / 2, 0, iw * k, H); }   // phones: soft backdrop fills the strips above/below
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.globalAlpha = 1;
+  }
+  // f is a FRACTIONAL frame index: between two frames we blend them,
+  // so slow scrolling glides instead of stepping frame to frame.
+  let lastDrawn = -1;
+  function draw(f) {
+    f = Math.max(0, Math.min(N - 1, f / STEP));          // film frame -> index in the loaded set
+    let a = Math.floor(f), t = f - a, b = Math.min(N - 1, a + 1);
+    while (a > 0 && !ready(a)) { a--; t = 0; }          // fall back to a loaded frame
+    if (!ready(a)) return;
+    if (!ready(b)) t = 0;
+    if (MOBILE) { t = Math.min(1, Math.max(0, (t - .3) / .4)); t = t * t * (3 - 2 * t); }   // brief crossfade: no ghost when the scroll rests
+    t = Math.round(t * 20) / 20;                       // 5% steps: avoids needless redraws
+    const key = a + t;
+    if (key === lastDrawn) return;
+    lastDrawn = key;
+    ctx.fillStyle = '#0b0806'; ctx.fillRect(0, 0, W, H);
+    blit(frames[a], 1);
+    if (t > 0) blit(frames[b], t);
+  }
+
+  /* ---- scroll → frame, through a motion-balanced timing map ----
+     frames_map.json gives, for every frame, the share of scroll it sits at.
+     Frozen stretches (open-arms hold) get little scroll; fast moves (the dip,
+     the arm sweep) get more, so the dance moves at an even pace as you scroll. */
+  let MAP = null;
+  fetch(ASSET('video/frames_map.json')).then(r => r.json()).then(m => { if (m.length === FRAME_COUNT) MAP = m; }).catch(() => {});
+  const HOLD_START = 0.16, HOLD_END = 0.11;   // first 1/7 of the film is the cloud reveal: hold frame 1              // rest on the first frame / final pose
+  function frameAt(p) {
+    const q = Math.min(1, Math.max(0, (p - HOLD_START) / (1 - HOLD_START - HOLD_END)));
+    if (!MAP) return q * (FRAME_COUNT - 1);
+    let lo = 0, hi = FRAME_COUNT - 1;                    // binary search in the map
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (MAP[mid] <= q) lo = mid; else hi = mid; }
+    const span = MAP[hi] - MAP[lo];
+    return lo + (span > 0 ? (q - MAP[lo]) / span : 0);
+  }
+
+  let target = 0, current = 0;
+  function progress() {
+    const r = film.getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    return Math.min(1, Math.max(0, -r.top / total));
+  }
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  function updateBeats(f) {
+    const FADE = 7;                                      // frames
+    for (const b of beats) {
+      const a = +b.dataset.in, z = +b.dataset.out, span = Math.max(1, Math.min(z, FRAME_COUNT) - a);
+      let o = 0;
+      if (f >= a && f <= z) {
+        o = Math.min(1, a === 0 ? 1 : (f - a) / FADE, z >= FRAME_COUNT ? 1 : (z - f) / FADE);
+      }
+      o = ease(Math.max(0, Math.min(1, o)));
+      const local = Math.min(1, (f - a) / span);
+      b.style.opacity = o;
+      b.style.transform = `translateY(${(1 - o) * 24 + (local - .5) * -24}px)`;
+      b.style.filter = o < 1 ? `blur(${(1 - o) * 8}px)` : 'none';
+    }
+  }
+
+  function tick() {
+    target = progress();
+    current += (target - current) * 0.1;
+    if (Math.abs(target - current) < 0.0002) current = target;
+    const f = frameAt(current);
+    draw(f);
+    updateBeats(f);
+    hint.style.opacity = current > 0.02 ? 0 : 1;
+    pi.style.height = (current * 100) + '%';
+    pb.style.top = (current * 100) + '%';
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(tick);
+
+  /* ---- memories fly-through: real photos in 3D depth ---- */
+  const MEM = [8, 3, 1, 6, 14, 17, 20, 11, 16];   // the hall has its own 14 photos
+  const memSec = document.getElementById('memories');
+  const world = document.getElementById('memWorld');
+  const memTitle = document.getElementById('memTitle');
+  const memFade = document.getElementById('memFade');
+  const memLines = [...document.querySelectorAll('.mem-line')];
+  const GAP = 1000, DEPTH = MEM.length * GAP + 900;
+  const mems = MEM.map((n, i) => {
+    const el = document.createElement('div');
+    el.className = 'mem';
+    const st = (window.STORIES || {})[n];
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    el.innerHTML = `<div class="mem-card"><img src="${ASSET(`photos/p${String(n).padStart(2, '0')}.jpg`)}" alt="" decoding="async">` +
+      (st ? `<div class="mem-tap">&#8635;</div><div class="mem-back"><div class="tag">${esc(st.tag)}</div><div class="txt">${esc(st.text)}</div><div class="sig">&hearts;</div></div>` : '') + `</div>`;
+    world.appendChild(el);
+    const img = el.querySelector('img');
+    const fit = () => { const ar = img.naturalWidth / img.naturalHeight; if (!ar) return;
+      el.style.setProperty('--ar', ar.toFixed(4)); el.style.setProperty('--k', Math.sqrt(ar / .75).toFixed(4)); };   // same area as a 3:4 card
+    if (img.complete) fit(); else img.addEventListener('load', fit);
+    if (st) { el.classList.add('has-story'); el.addEventListener('click', () => el.classList.toggle('flipped')); }   // click to read the story
+    const ang = i * 2.39996;                     // golden angle spiral
+    return { el, card: st ? el.firstChild : null, ang, z0: -300 - i * GAP, rot: (i % 2 ? 1 : -1) * (3 + (i * 7) % 6) };
+  });
+  let memCur = 0;
+  function memProgress() {
+    const r = memSec.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+  }
+  function memUpdate() {
+    memCur += (memProgress() - memCur) * 0.1;
+    const p = memCur, vw = window.innerWidth, vh = window.innerHeight;
+    const rx = Math.min(vw * 0.3, 460), ry = Math.min(vh * 0.26, 260);
+    for (const m of mems) {
+      const z = m.z0 + p * DEPTH;
+      if (z < -6000 || z > 900) { m.el.style.opacity = 0; m.el.style.visibility = 'hidden'; continue; }
+      m.el.style.visibility = 'visible';
+      const x = Math.cos(m.ang) * rx, y = Math.sin(m.ang) * ry;
+      const far = Math.min(1, Math.max(0, (z + 6000) / 2200));     // fade in from the dark
+      const near = z > 450 ? Math.max(0, 1 - (z - 450) / 400) : 1; // fade as it passes the camera
+      if (m.card) { m.el.style.opacity = 1; for (const c of m.card.children) c.style.opacity = far * near; }   // opacity on a 3D parent would flatten the flip
+      else m.el.style.opacity = far * near;
+      m.el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotate(${m.rot}deg)`;
+      m.el.style.filter = z < -2500 ? `blur(${Math.min(6, (-2500 - z) / 600)}px) brightness(.7)` : 'none';
+    }
+    const tOut = Math.min(1, p / 0.12);
+    memTitle.style.opacity = 1 - tOut;
+    memTitle.style.transform = `scale(${1 + tOut * 0.15})`;
+    for (const l of memLines) {
+      const a = +l.dataset.in, b = +l.dataset.out, f = 0.04;
+      let o = p < a || p > b ? 0 : Math.min((p - a) / f, (b - p) / f, 1);
+      l.style.opacity = Math.max(0, o);
+      l.style.transform = `translateY(${((1 - Math.max(0, o)) * 16).toFixed(1)}px)`;   // each line rises gently into place
+    }
+    memFade.style.opacity = Math.min(1, Math.max(0, (p - 0.9) / 0.1));
+    requestAnimationFrame(memUpdate);
+  }
+  requestAnimationFrame(memUpdate);
+
+})();
+</script>
+<script src="vendor/three.r134.min.js"></script>
+<script src="vendor/vanta.clouds.min.js"></script>
+<script src="heaven.js?v=20261128h"></script>
+<script src="burst.js?v=20261128h"></script>
+<script src="ask.js?v=20261128c"></script>
+<script src="finale.js?v=20261128j"></script>
+<script src="music.js?v=20261128a"></script>
+<script>
+  // Begin: lift the loader and start the song (inside the tap, so the browser allows sound)
+  document.getElementById('loadGo').addEventListener('click', () => {
+    document.getElementById('loader').classList.add('done');
+    if (window.startMusic) window.startMusic();
+  });
+</script>
+</body>
+</html>

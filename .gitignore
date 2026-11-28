@@ -1,0 +1,21 @@
+# Only the site's code lives in git. Every photo, frame, texture and clip is served from
+# Cloudinary (see assets.js); upload them with: python upload_cloudinary.py
+/*
+!/.gitignore
+!/README.md
+!/netlify.toml
+!/index.html
+!/assets.js
+!/stories.js
+!/heaven.js
+!/burst.js
+!/ask.js
+!/finale.js
+!/music.js
+!/vendor/
+!/upload_cloudinary.py
+!/make_deploy.py
+
+# never commit credentials
+.env*
+.cloudinary_uploaded.json
