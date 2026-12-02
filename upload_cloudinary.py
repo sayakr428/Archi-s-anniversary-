@@ -44,12 +44,14 @@ def files():
     out += sorted(p for p in (HERE / 'textures').iterdir() if p.is_file() and p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'))
     if (HERE / 'video/reels').is_dir():
         out += sorted((HERE / 'video/reels').glob('*.mp4')) + sorted((HERE / 'video/reels').glob('*.jpg'))
+    if (HERE / 'audio').is_dir():
+        out += sorted((HERE / 'audio').glob('*.mp3'))
     return [p for p in out if p.exists()]
 
 
 def kind(p):
     s = p.suffix.lower()
-    return 'video' if s in ('.mp4', '.webm', '.mov') else 'raw' if s in ('.json', '.txt') else 'image'
+    return 'video' if s in ('.mp4', '.webm', '.mov', '.mp3', '.m4a') else 'raw' if s in ('.json', '.txt') else 'image'
 
 
 def rel(p):
